@@ -92,11 +92,11 @@ void menuDelete(ListAktor &LA, List_FILM &LF, List_Relasi &LR) {
     cin.ignore();
 
     if (pilihan == 1) {
-        string idAktor;
+        string namaAktor;
         cout << "Masukkan ID Aktor yang akan dihapus: ";
-        getline(cin, idAktor);
+        getline(cin, namaAktor);
         
-        adrAktor P = findAktorByID(LA, idAktor);
+        adrAktor P = findAktorByNama(LA, namaAktor);
         if (P != NULL) {
             if (P == LA.first) {
                 adrAktor temp;
@@ -121,11 +121,11 @@ void menuDelete(ListAktor &LA, List_FILM &LF, List_Relasi &LR) {
         }
         
     } else if (pilihan == 2) {
-        string idFilm;
+        string judulFilm;
         cout << "Masukkan ID Film yang akan dihapus: ";
-        getline(cin, idFilm);
+        getline(cin, judulFilm);
         
-        adrFILM P = find_Id_Film(LF, idFilm);
+        adrFILM P = find_Id_Film(LF, judulFilm);
         if (P != NULL) {
             adrFILM temp;
             deleteFirst(LF, temp);
@@ -185,14 +185,14 @@ void menuFind(ListAktor LA, List_FILM LF, List_Relasi LR) {
         }
         
     } else if (pilihan == 3) {
-        string idAktor, idFilm;
+        string namaAktor, judulFilm;
         cout << "Masukkan ID Aktor: ";
-        getline(cin, idAktor);
+        getline(cin, namaAktor);
         cout << "Masukkan ID Film: ";
-        getline(cin, idFilm);
+        getline(cin, judulFilm);
         
-        adrAktor PA = findAktorByID(LA, idAktor);
-        adrFILM PF = find_Id_Film(LF, idFilm);
+        adrAktor PA = findAktorByID(LA, namaAktor);
+        adrFILM PF = find_Id_Film(LF, judulFilm);
         
         if (PA != NULL && PF != NULL) {
             bool ada = Hubungan_Aktor_Film(LR, PA, PF);
