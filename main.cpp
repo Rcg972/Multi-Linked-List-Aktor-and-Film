@@ -1,420 +1,424 @@
 #include <iostream>
+#include <string>
 #include "aktor.h"
 #include "film.h"
 #include "relasi.h"
 
 using namespace std;
 
-void tampilkanMenu() {
-    cout << "\n========================================" << endl;
-    cout << "   SISTEM MANAJEMEN AKTOR DAN FILM" << endl;
-    cout << "========================================" << endl;
-    cout << "1.  Tambah Aktor" << endl;
-    cout << "2.  Tambah Film" << endl;
-    cout << "3.  Tambah Relasi Aktor-Film" << endl;
-    cout << "4.  Tampilkan Semua Aktor" << endl;
-    cout << "5.  Tampilkan Semua Film" << endl;
-    cout << "6.  Cari Aktor" << endl;
-    cout << "7.  Cari Film" << endl;
-    cout << "8.  Tampilkan Film dari Aktor Tertentu" << endl;
-    cout << "9.  Tampilkan Aktor dari Film Tertentu" << endl;
-    cout << "10. Tampilkan Semua Relasi Aktor-Film" << endl;
-    cout << "11. Tampilkan Semua Relasi Film-Aktor" << endl;
-    cout << "12. Hitung Jumlah Film dari Aktor" << endl;
-    cout << "13. Hitung Jumlah Aktor dari Film" << endl;
-    cout << "14. Hitung Film Tanpa Aktor" << endl;
-    cout << "15. Hitung Aktor Tanpa Film" << endl;
-    cout << "16. Edit Relasi - Ganti Film dari Aktor" << endl;
-    cout << "17. Edit Relasi - Ganti Aktor dari Film" << endl;
-    cout << "18. Hapus Relasi" << endl;
-    cout << "0.  Keluar" << endl;
-    cout << "========================================" << endl;
-    cout << "Pilih menu: ";
+void displayMenu() {
+    cout << "\n=====================================" << endl;
+    cout << "  SISTEM MANAJEMEN AKTOR DAN FILM" << endl;
+    cout << "=====================================" << endl;
+    cout << "1. INSERT" << endl;
+    cout << "2. DELETE" << endl;
+    cout << "3. FIND" << endl;
+    cout << "4. SHOW" << endl;
+    cout << "5. COUNT" << endl;
+    cout << "6. EDIT RELASI" << endl;
+    cout << "0. EXIT" << endl;
+    cout << "=====================================" << endl;
+    cout << "Pilihan: ";
+}
+
+void menuInsert(ListAktor &LA, List_FILM &LF, List_Relasi &LR) {
+    int pilihan;
+    cout << "\n--- MENU INSERT ---" << endl;
+    cout << "1. Insert Element Aktor" << endl;
+    cout << "2. Insert Element Film" << endl;
+    cout << "3. Insert Element Relasi Aktor-Film" << endl;
+    cout << "Pilihan: ";
+    cin >> pilihan;
+    cin.ignore();
+
+    if (pilihan == 1) {
+        infotypeAktor dataAktor;
+        cout << "Masukkan ID Aktor: ";
+        getline(cin, dataAktor.idAktor);
+        cout << "Masukkan Nama Aktor: ";
+        getline(cin, dataAktor.namaAktor);
+        cout << "Masukkan Negara Asal: ";
+        getline(cin, dataAktor.negaraAsal);
+        cout << "Masukkan Tahun Lahir: ";
+        cin >> dataAktor.tahunLahir;
+        
+        adrAktor P = createElmAktor(dataAktor);
+        insertLastAktor(LA, P);
+        cout << "Data aktor berhasil ditambahkan!" << endl;
+        
+    } else if (pilihan == 2) {
+        infotypeFILM dataFilm;
+        cout << "Masukkan ID Film: ";
+        getline(cin, dataFilm.idFilm);
+        cout << "Masukkan Judul Film: ";
+        getline(cin, dataFilm.judulFilm);
+        cout << "Masukkan Tahun Rilis: ";
+        cin >> dataFilm.tahunRilis;
+        
+        adrFILM P = alokasi(dataFilm);
+        insertFirst(LF, P);
+        cout << "Data film berhasil ditambahkan!" << endl;
+        
+    } else if (pilihan == 3) {
+        string namaAktor, judulFilm;
+        cout << "Masukkan Nama Aktor: ";
+        getline(cin, namaAktor);
+        cout << "Masukkan Judul Film: ";
+        getline(cin, judulFilm);
+        
+        adrAktor PA = findAktorByNama(LA, namaAktor);
+        adrFILM PF = find_Judul_Film(LF, judulFilm);
+        
+        if (PA != NULL && PF != NULL) {
+            adrRL PR = alokasi(PA, PF);
+            insertLastRelasi(LR, PR);
+            cout << "Relasi berhasil ditambahkan!" << endl;
+        } else {
+            cout << "Aktor atau Film tidak ditemukan!" << endl;
+        }
+    } else {
+        cout << "Pilihan tidak valid!" << endl;
+    }
+}
+
+void menuDelete(ListAktor &LA, List_FILM &LF, List_Relasi &LR) {
+    int pilihan;
+    cout << "\n--- MENU DELETE ---" << endl;
+    cout << "1. Delete Element Aktor" << endl;
+    cout << "2. Delete Element Film" << endl;
+    cout << "3. Delete Element Relasi" << endl;
+    cout << "Pilihan: ";
+    cin >> pilihan;
+    cin.ignore();
+
+    if (pilihan == 1) {
+        string idAktor;
+        cout << "Masukkan ID Aktor yang akan dihapus: ";
+        getline(cin, idAktor);
+        
+        adrAktor P = findAktorByID(LA, idAktor);
+        if (P != NULL) {
+            if (P == LA.first) {
+                adrAktor temp;
+                deleteFirstAktor(LA, temp);
+                delete temp;
+            } else if (P == LA.last) {
+                adrAktor temp;
+                deleteLastAktor(LA, temp);
+                delete temp;
+            } else {
+                adrAktor Prec = LA.first;
+                while (Prec->next != P) {
+                    Prec = Prec->next;
+                }
+                adrAktor temp;
+                deleteAfterAktor(LA, Prec, temp);
+                delete temp;
+            }
+            cout << "Data aktor berhasil dihapus!" << endl;
+        } else {
+            cout << "Aktor tidak ditemukan!" << endl;
+        }
+        
+    } else if (pilihan == 2) {
+        string idFilm;
+        cout << "Masukkan ID Film yang akan dihapus: ";
+        getline(cin, idFilm);
+        
+        adrFILM P = find_Id_Film(LF, idFilm);
+        if (P != NULL) {
+            adrFILM temp;
+            deleteFirst(LF, temp);
+            dealokasi(temp);
+            cout << "Data film berhasil dihapus!" << endl;
+        } else {
+            cout << "Film tidak ditemukan!" << endl;
+        }
+        
+    } else if (pilihan == 3) {
+        deleteFirstRelasi(LR);
+        cout << "Relasi pertama berhasil dihapus!" << endl;
+    } else {
+        cout << "Pilihan tidak valid!" << endl;
+    }
+}
+
+void menuFind(ListAktor LA, List_FILM LF, List_Relasi LR) {
+    int pilihan;
+    cout << "\n--- MENU FIND ---" << endl;
+    cout << "1. Find Element Aktor" << endl;
+    cout << "2. Find Element Film" << endl;
+    cout << "3. Find Relasi Aktor dan Film" << endl;
+    cout << "Pilihan: ";
+    cin >> pilihan;
+    cin.ignore();
+
+    if (pilihan == 1) {
+        string namaAktor;
+        cout << "Masukkan Nama Aktor: ";
+        getline(cin, namaAktor);
+        
+        adrAktor P = findAktorByNama(LA, namaAktor);
+        if (P != NULL) {
+            cout << "\n--- Data Ditemukan ---" << endl;
+            cout << "ID Aktor: " << P->info.idAktor << endl;
+            cout << "Nama: " << P->info.namaAktor << endl;
+            cout << "Negara: " << P->info.negaraAsal << endl;
+            cout << "Tahun Lahir: " << P->info.tahunLahir << endl;
+        } else {
+            cout << "Aktor tidak ditemukan!" << endl;
+        }
+        
+    } else if (pilihan == 2) {
+        string judulFilm;
+        cout << "Masukkan Judul Film: ";
+        getline(cin, judulFilm);
+        
+        adrFILM P = find_Judul_Film(LF, judulFilm);
+        if (P != NULL) {
+            cout << "\n--- Data Ditemukan ---" << endl;
+            cout << "ID Film: " << P->info.idFilm << endl;
+            cout << "Judul: " << P->info.judulFilm << endl;
+            cout << "Tahun: " << P->info.tahunRilis << endl;
+        } else {
+            cout << "Film tidak ditemukan!" << endl;
+        }
+        
+    } else if (pilihan == 3) {
+        string idAktor, idFilm;
+        cout << "Masukkan ID Aktor: ";
+        getline(cin, idAktor);
+        cout << "Masukkan ID Film: ";
+        getline(cin, idFilm);
+        
+        adrAktor PA = findAktorByID(LA, idAktor);
+        adrFILM PF = find_Id_Film(LF, idFilm);
+        
+        if (PA != NULL && PF != NULL) {
+            bool ada = Hubungan_Aktor_Film(LR, PA, PF);
+            if (ada) {
+                cout << "Relasi ditemukan!" << endl;
+            } else {
+                cout << "Relasi tidak ditemukan!" << endl;
+            }
+        } else {
+            cout << "Aktor atau Film tidak ditemukan!" << endl;
+        }
+    } else {
+        cout << "Pilihan tidak valid!" << endl;
+    }
+}
+
+void menuShow(ListAktor LA, List_FILM LF, List_Relasi LR) {
+    int pilihan;
+    cout << "\n--- MENU SHOW ---" << endl;
+    cout << "1. Show Aktor dari Film Tertentu" << endl;
+    cout << "2. Show Semua Data Aktor" << endl;
+    cout << "3. Show Semua Data Film" << endl;
+    cout << "4. Show Film dari Aktor Tertentu" << endl;
+    cout << "5. Show Setiap Aktor dan Film yang Berelasi" << endl;
+    cout << "6. Show Setiap Film dan Aktor yang Berelasi" << endl;
+    cout << "Pilihan: ";
+    cin >> pilihan;
+    cin.ignore();
+
+    if (pilihan == 1) {
+        string judulFilm;
+        cout << "Masukkan Judul Film: ";
+        getline(cin, judulFilm);
+        
+        adrFILM PF = find_Judul_Film(LF, judulFilm);
+        if (PF != NULL) {
+            Show_Aktor_Dari_Film_tertentu(LR, PF);
+        } else {
+            cout << "Film tidak ditemukan!" << endl;
+        }
+        
+    } else if (pilihan == 2) {
+        cout << "\n--- SEMUA DATA AKTOR ---" << endl;
+        showAktor(LA);
+        
+    } else if (pilihan == 3) {
+        cout << "\n--- SEMUA DATA FILM ---" << endl;
+        showAllFilm(LF);
+        
+    } else if (pilihan == 4) {
+        string namaAktor;
+        cout << "Masukkan Nama Aktor: ";
+        getline(cin, namaAktor);
+        
+        adrAktor PA = findAktorByNama(LA, namaAktor);
+        if (PA != NULL) {
+            Show_Film_Dari_Aktor_tertentu(LR, PA);
+        } else {
+            cout << "Aktor tidak ditemukan!" << endl;
+        }
+        
+    } else if (pilihan == 5) {
+        cout << "\n--- SETIAP AKTOR DAN FILM YANG BERELASI ---" << endl;
+        Show_setiap_data_aktor_beserta_data_film_yang_berelasi_dengannya(LR, LA);
+        
+    } else if (pilihan == 6) {
+        cout << "\n--- SETIAP FILM DAN AKTOR YANG BERELASI ---" << endl;
+        Show_setiap_data_film_beserta_data_aktor_yang_berelasi_dengannya(LR, LF);
+        
+    } else {
+        cout << "Pilihan tidak valid!" << endl;
+    }
+}
+
+void menuCount(ListAktor LA, List_FILM LF, List_Relasi LR) {
+    int pilihan;
+    cout << "\n--- MENU COUNT ---" << endl;
+    cout << "1. Count Jumlah Film dari Aktor Tertentu" << endl;
+    cout << "2. Count Jumlah Aktor dari Film Tertentu" << endl;
+    cout << "3. Count Film Tanpa Aktor" << endl;
+    cout << "4. Count Aktor Tanpa Film" << endl;
+    cout << "Pilihan: ";
+    cin >> pilihan;
+    cin.ignore();
+
+    if (pilihan == 1) {
+        string namaAktor;
+        cout << "Masukkan Nama Aktor: ";
+        getline(cin, namaAktor);
+        
+        adrAktor PA = findAktorByNama(LA, namaAktor);
+        if (PA != NULL) {
+            int jumlah = Count_jumlah_Film_dari_Aktor_tertentu(LR, PA);
+            cout << "Jumlah film dari aktor " << namaAktor << ": " << jumlah << endl;
+        } else {
+            cout << "Aktor tidak ditemukan!" << endl;
+        }
+        
+    } else if (pilihan == 2) {
+        string judulFilm;
+        cout << "Masukkan Judul Film: ";
+        getline(cin, judulFilm);
+        
+        adrFILM PF = find_Judul_Film(LF, judulFilm);
+        if (PF != NULL) {
+            int jumlah = Count_jumlah_Aktor_dari_Film_tertentu(LR, PF);
+            cout << "Jumlah aktor dari film " << judulFilm << ": " << jumlah << endl;
+        } else {
+            cout << "Film tidak ditemukan!" << endl;
+        }
+        
+    } else if (pilihan == 3) {
+        int jumlah = Count_jumlah_Film_yang_tidak_ada_Aktor(LR, LF);
+        cout << "Jumlah film tanpa aktor: " << jumlah << endl;
+        
+    } else if (pilihan == 4) {
+        int jumlah = Count_jumlah_Aktor_yang_tidak_ada_Film(LR, LA);
+        cout << "Jumlah aktor tanpa film: " << jumlah << endl;
+        
+    } else {
+        cout << "Pilihan tidak valid!" << endl;
+    }
+}
+
+void menuEditRelasi(ListAktor LA, List_FILM LF, List_Relasi &LR) {
+    int pilihan;
+    cout << "\n--- MENU EDIT RELASI ---" << endl;
+    cout << "1. Edit: Ganti Aktor dari Film Tertentu" << endl;
+    cout << "2. Edit: Ganti Film dari Aktor Tertentu" << endl;
+    cout << "Pilihan: ";
+    cin >> pilihan;
+    cin.ignore();
+
+    if (pilihan == 1) {
+        string judulFilm, namaAktorLama, namaAktorBaru;
+        cout << "Masukkan Judul Film: ";
+        getline(cin, judulFilm);
+        cout << "Masukkan Nama Aktor Lama: ";
+        getline(cin, namaAktorLama);
+        cout << "Masukkan Nama Aktor Baru: ";
+        getline(cin, namaAktorBaru);
+        
+        adrFILM PF = find_Judul_Film(LF, judulFilm);
+        adrAktor oldAktor = findAktorByNama(LA, namaAktorLama);
+        adrAktor newAktor = findAktorByNama(LA, namaAktorBaru);
+        
+        if (PF != NULL && oldAktor != NULL && newAktor != NULL) {
+            Edit_Mengganti_Aktor_Dari_Film_Tertentu(LR, PF, oldAktor, newAktor);
+            cout << "Relasi berhasil diubah!" << endl;
+        } else {
+            cout << "Data tidak ditemukan!" << endl;
+        }
+        
+    } else if (pilihan == 2) {
+        string namaAktor, judulFilmLama, judulFilmBaru;
+        cout << "Masukkan Nama Aktor: ";
+        getline(cin, namaAktor);
+        cout << "Masukkan Judul Film Lama: ";
+        getline(cin, judulFilmLama);
+        cout << "Masukkan Judul Film Baru: ";
+        getline(cin, judulFilmBaru);
+        
+        adrAktor PA = findAktorByNama(LA, namaAktor);
+        adrFILM oldFilm = find_Judul_Film(LF, judulFilmLama);
+        adrFILM newFilm = find_Judul_Film(LF, judulFilmBaru);
+        
+        if (PA != NULL && oldFilm != NULL && newFilm != NULL) {
+            Edit_Mengganti_Film_Dari_Aktor_Tertentu(LR, PA, oldFilm, newFilm);
+            cout << "Relasi berhasil diubah!" << endl;
+        } else {
+            cout << "Data tidak ditemukan!" << endl;
+        }
+        
+    } else {
+        cout << "Pilihan tidak valid!" << endl;
+    }
 }
 
 int main() {
     ListAktor LA;
     List_FILM LF;
     List_Relasi LR;
-
+    
+    // Inisialisasi semua list
     createListAktor(LA);
     createList(LF);
     createList(LR);
-
-    int pilihan;
     
+    cout << "==================================" << endl;
+    cout << "  SELAMAT DATANG" << endl;
+    cout << "  Sistem Manajemen Aktor dan Film" << endl;
+    cout << "==================================" << endl;
+    
+    int pilihan;
     do {
-        tampilkanMenu();
+        displayMenu();
         cin >> pilihan;
         cin.ignore();
-
-        switch(pilihan) {
-            case 1: {
-                // Tambah Aktor
-                infotypeAktor dataAktor;
-                cout << "\n--- Tambah Aktor ---" << endl;
-                cout << "ID Aktor: ";
-                getline(cin, dataAktor.idAktor);
-                cout << "Nama Aktor: ";
-                getline(cin, dataAktor.namaAktor);
-                cout << "Negara Asal: ";
-                getline(cin, dataAktor.negaraAsal);
-                cout << "Tahun Lahir: ";
-                cin >> dataAktor.tahunLahir;
-                cin.ignore();
-
-                adrAktor P = createElmAktor(dataAktor);
-                insertLastAktor(LA, P);
-                cout << "Aktor berhasil ditambahkan!" << endl;
+        
+        switch (pilihan) {
+            case 1:
+                menuInsert(LA, LF, LR);
                 break;
-            }
-
-            case 2: {
-                // Tambah Film
-                infotypeFILM dataFilm;
-                cout << "\n--- Tambah Film ---" << endl;
-                cout << "ID Film: ";
-                getline(cin, dataFilm.idFilm);
-                cout << "Judul Film: ";
-                getline(cin, dataFilm.judulFilm);
-                cout << "Tahun Rilis: ";
-                cin >> dataFilm.tahunRilis;
-                cin.ignore();
-
-                adrFILM P = alokasi(dataFilm);
-                insertFirst(LF, P);
-                cout << "Film berhasil ditambahkan!" << endl;
+            case 2:
+                menuDelete(LA, LF, LR);
                 break;
-            }
-
-            case 3: {
-                // Tambah Relasi
-                string idAktor, idFilm;
-                cout << "\n--- Tambah Relasi Aktor-Film ---" << endl;
-                cout << "ID Aktor: ";
-                getline(cin, idAktor);
-                cout << "ID Film: ";
-                getline(cin, idFilm);
-
-                adrAktor PA = findAktorByID(LA, idAktor);
-                adrFILM PF = find_Id_Film(LF, idFilm);
-
-                if (PA != NULL && PF != NULL) {
-                    if (!Hubungan_Aktor_Film(LR, PA, PF)) {
-                        adrRL PR = alokasi(PA, PF);
-                        insertLastRelasi(LR, PR);
-                        cout << "Relasi berhasil ditambahkan!" << endl;
-                    } else {
-                        cout << "Relasi sudah ada!" << endl;
-                    }
-                } else {
-                    cout << "Aktor atau Film tidak ditemukan!" << endl;
-                }
+            case 3:
+                menuFind(LA, LF, LR);
                 break;
-            }
-
-            case 4: {
-                // Tampilkan Semua Aktor
-                cout << "\n--- Daftar Semua Aktor ---" << endl;
-                if (LA.first == NULL) {
-                    cout << "Belum ada data aktor." << endl;
-                } else {
-                    showAktor(LA);
-                }
+            case 4:
+                menuShow(LA, LF, LR);
                 break;
-            }
-
-            case 5: {
-                // Tampilkan Semua Film
-                cout << "\n--- Daftar Semua Film ---" << endl;
-                showAllFilm(LF);
+            case 5:
+                menuCount(LA, LF, LR);
                 break;
-            }
-
-            case 6: {
-                // Cari Aktor
-                int subPilihan;
-                cout << "\n--- Cari Aktor ---" << endl;
-                cout << "1. Cari berdasarkan ID" << endl;
-                cout << "2. Cari berdasarkan Nama" << endl;
-                cout << "3. Cari berdasarkan Negara" << endl;
-                cout << "4. Cari berdasarkan Tahun Lahir" << endl;
-                cout << "Pilih: ";
-                cin >> subPilihan;
-                cin.ignore();
-
-                adrAktor hasil = NULL;
-                if (subPilihan == 1) {
-                    string id;
-                    cout << "Masukkan ID Aktor: ";
-                    getline(cin, id);
-                    hasil = findAktorByID(LA, id);
-                } else if (subPilihan == 2) {
-                    string nama;
-                    cout << "Masukkan Nama Aktor: ";
-                    getline(cin, nama);
-                    hasil = findAktorByNama(LA, nama);
-                } else if (subPilihan == 3) {
-                    string negara;
-                    cout << "Masukkan Negara Asal: ";
-                    getline(cin, negara);
-                    hasil = findAktorByNegara(LA, negara);
-                } else if (subPilihan == 4) {
-                    int tahun;
-                    cout << "Masukkan Tahun Lahir: ";
-                    cin >> tahun;
-                    hasil = findAktorByTahunLahir(LA, tahun);
-                }
-
-                if (hasil != NULL) {
-                    cout << "\nAktor ditemukan:" << endl;
-                    cout << "ID: " << hasil->info.idAktor << endl;
-                    cout << "Nama: " << hasil->info.namaAktor << endl;
-                    cout << "Negara: " << hasil->info.negaraAsal << endl;
-                    cout << "Tahun Lahir: " << hasil->info.tahunLahir << endl;
-                } else {
-                    cout << "Aktor tidak ditemukan!" << endl;
-                }
+            case 6:
+                menuEditRelasi(LA, LF, LR);
                 break;
-            }
-
-            case 7: {
-                // Cari Film
-                int subPilihan;
-                cout << "\n--- Cari Film ---" << endl;
-                cout << "1. Cari berdasarkan ID" << endl;
-                cout << "2. Cari berdasarkan Judul" << endl;
-                cout << "3. Cari berdasarkan Tahun" << endl;
-                cout << "Pilih: ";
-                cin >> subPilihan;
-                cin.ignore();
-
-                adrFILM hasil = NULL;
-                if (subPilihan == 1) {
-                    string id;
-                    cout << "Masukkan ID Film: ";
-                    getline(cin, id);
-                    hasil = find_Id_Film(LF, id);
-                } else if (subPilihan == 2) {
-                    string judul;
-                    cout << "Masukkan Judul Film: ";
-                    getline(cin, judul);
-                    hasil = find_Judul_Film(LF, judul);
-                } else if (subPilihan == 3) {
-                    int tahun;
-                    cout << "Masukkan Tahun Rilis: ";
-                    cin >> tahun;
-                    hasil = find_Tahun_Film(LF, tahun);
-                }
-
-                if (hasil != NULL) {
-                    cout << "\nFilm ditemukan:" << endl;
-                    cout << "ID: " << hasil->info.idFilm << endl;
-                    cout << "Judul: " << hasil->info.judulFilm << endl;
-                    cout << "Tahun: " << hasil->info.tahunRilis << endl;
-                } else {
-                    cout << "Film tidak ditemukan!" << endl;
-                }
-                break;
-            }
-
-            case 8: {
-                // Tampilkan Film dari Aktor Tertentu
-                string idAktor;
-                cout << "\n--- Film dari Aktor Tertentu ---" << endl;
-                cout << "Masukkan ID Aktor: ";
-                getline(cin, idAktor);
-
-                adrAktor PA = findAktorByID(LA, idAktor);
-                if (PA != NULL) {
-                    Show_Film_Dari_Aktor_tertentu(LR, PA);
-                } else {
-                    cout << "Aktor tidak ditemukan!" << endl;
-                }
-                break;
-            }
-
-            case 9: {
-                // Tampilkan Aktor dari Film Tertentu
-                string idFilm;
-                cout << "\n--- Aktor dari Film Tertentu ---" << endl;
-                cout << "Masukkan ID Film: ";
-                getline(cin, idFilm);
-
-                adrFILM PF = find_Id_Film(LF, idFilm);
-                if (PF != NULL) {
-                    Show_Aktor_Dari_Film_tertentu(LR, PF);
-                } else {
-                    cout << "Film tidak ditemukan!" << endl;
-                }
-                break;
-            }
-
-            case 10: {
-                // Tampilkan Semua Relasi Aktor-Film
-                cout << "\n--- Semua Relasi (Aktor -> Film) ---" << endl;
-                Show_setiap_data_aktor_beserta_data_film_yang_berelasi_dengannya(LR, LA);
-                break;
-            }
-
-            case 11: {
-                // Tampilkan Semua Relasi Film-Aktor
-                cout << "\n--- Semua Relasi (Film -> Aktor) ---" << endl;
-                Show_setiap_data_film_beserta_data_aktor_yang_berelasi_dengannya(LR, LF);
-                break;
-            }
-
-            case 12: {
-                // Hitung Jumlah Film dari Aktor
-                string idAktor;
-                cout << "\n--- Hitung Film dari Aktor ---" << endl;
-                cout << "Masukkan ID Aktor: ";
-                getline(cin, idAktor);
-
-                adrAktor PA = findAktorByID(LA, idAktor);
-                if (PA != NULL) {
-                    int jumlah = Count_jumlah_Film_dari_Aktor_tertentu(LR, PA);
-                    cout << "Jumlah film dari aktor " << PA->info.namaAktor << ": " << jumlah << endl;
-                } else {
-                    cout << "Aktor tidak ditemukan!" << endl;
-                }
-                break;
-            }
-
-            case 13: {
-                // Hitung Jumlah Aktor dari Film
-                string judulFilm;
-                cout << "\n--- Hitung Aktor dari Film ---" << endl;
-                cout << "Masukkan Judul Film: ";
-                getline(cin, judulFilm);
-
-                adrFILM PF= find_Judul_Film(LF, judulFilm);
-                int jumlah = Count_jumlah_Aktor_dari_Film_tertentu(LR, PF);
-                cout << "Jumlah aktor dari film " << judulFilm << ": " << jumlah << endl;
-                break;
-            } 
-
-            case 14: {
-                // Hitung Film Tanpa Aktor
-                cout << "\n--- Hitung Film Tanpa Aktor ---" << endl;
-                int jumlah = Count_jumlah_Film_yang_tidak_ada_Aktor(LR, LF);
-                cout << "Jumlah film yang tidak memiliki aktor: " << jumlah << endl;
-                break;
-            }
-
-            case 15: {
-                // Hitung Aktor Tanpa Film
-                cout << "\n--- Hitung Aktor Tanpa Film ---" << endl;
-                int jumlah = Count_jumlah_Aktor_yang_tidak_ada_Film(LR, LA);
-                cout << "Jumlah aktor yang tidak memiliki film: " << jumlah << endl;
-                break;
-            }
-
-            case 16: {
-                // Edit - Ganti Film dari Aktor
-                string idAktor, idFilmLama, idFilmBaru;
-                cout << "\n--- Edit: Ganti Film dari Aktor ---" << endl;
-                cout << "ID Aktor: ";
-                getline(cin, idAktor);
-                cout << "ID Film Lama: ";
-                getline(cin, idFilmLama);
-                cout << "ID Film Baru: ";
-                getline(cin, idFilmBaru);
-
-                adrAktor PA = findAktorByID(LA, idAktor);
-                adrFILM oldFilm = find_Id_Film(LF, idFilmLama);
-                adrFILM newFilm = find_Id_Film(LF, idFilmBaru);
-
-                if (PA != NULL && oldFilm != NULL && newFilm != NULL) {
-                    Edit_Mengganti_Film_Dari_Aktor_Tertentu(LR, PA, oldFilm, newFilm);
-                    cout << "Relasi berhasil diupdate!" << endl;
-                } else {
-                    cout << "Aktor atau Film tidak ditemukan!" << endl;
-                }
-                break;
-            }
-
-            case 17: {
-                // Edit - Ganti Aktor dari Film
-                string idFilm, idAktorLama, idAktorBaru;
-                cout << "\n--- Edit: Ganti Aktor dari Film ---" << endl;
-                cout << "ID Film: ";
-                getline(cin, idFilm);
-                cout << "ID Aktor Lama: ";
-                getline(cin, idAktorLama);
-                cout << "ID Aktor Baru: ";
-                getline(cin, idAktorBaru);
-
-                adrFILM PF = find_Id_Film(LF, idFilm);
-                adrAktor oldAktor = findAktorByID(LA, idAktorLama);
-                adrAktor newAktor = findAktorByID(LA, idAktorBaru);
-
-                if (PF != NULL && oldAktor != NULL && newAktor != NULL) {
-                    Edit_Mengganti_Aktor_Dari_Film_Tertentu(LR, PF, oldAktor, newAktor);
-                    cout << "Relasi berhasil diupdate!" << endl;
-                } else {
-                    cout << "Film atau Aktor tidak ditemukan!" << endl;
-                }
-                break;
-            }
-
-            case 18: {
-                // Hapus Relasi
-                string idAktor, idFilm;
-                cout << "\n--- Hapus Relasi ---" << endl;
-                cout << "ID Aktor: ";
-                getline(cin, idAktor);
-                cout << "ID Film: ";
-                getline(cin, idFilm);
-
-                adrAktor PA = findAktorByID(LA, idAktor);
-                adrFILM PF = find_Id_Film(LF, idFilm);
-
-                if (PA != NULL && PF != NULL) {
-                    adrRL prec = NULL;
-                    adrRL PR = LR.head;
-
-                    // Cari relasi yang akan dihapus
-                    while (PR != NULL && !(PR->aktor == PA && PR->film == PF)) {
-                        prec = PR;
-                        PR = PR->next;
-                    }
-
-                    if (PR != NULL) {
-                        if (PR == LR.head) {
-                            deleteFirstRelasi(LR);
-                            cout << "Relasi berhasil dihapus!" << endl;
-                        } else if (PR == LR.tail) {
-                            deleteLastRelasi(LR);
-                            cout << "Relasi berhasil dihapus!" << endl;
-                        } else {
-                            deleteAfterRelasi(LR, prec);
-                            cout << "Relasi berhasil dihapus!" << endl;
-                        }
-                    } else {
-                        cout << "Relasi tidak ditemukan!" << endl;
-                    }
-                } else {
-                    cout << "Aktor atau Film tidak ditemukan!" << endl;
-                }
-                break;
-            }
-
             case 0:
-                cout << "\nTerima kasih telah menggunakan sistem ini!" << endl;
+                cout << "\nTerima kasih telah menggunakan program ini!" << endl;
                 break;
-
             default:
-                cout << "\nPilihan tidak valid!" << endl;
-                break;
+                cout << "\nPilihan tidak valid! Silakan coba lagi." << endl;
         }
-
-        if (pilihan != 0) {
-            cout << "\nTekan Enter untuk melanjutkan...";
-            cin.get();
-        }
-
+        
     } while (pilihan != 0);
-
+    
     return 0;
 }
